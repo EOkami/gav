@@ -10,7 +10,9 @@
       "PowerShell(adb devices 2>&1)",
       "Bash(/c/Users/madof/AppData/Local/Android/Sdk/platform-tools/adb.exe install *)",
       "PowerShell($jdk = Get-ChildItem \"C:\\\\Program Files\\\\Android\\\\Android Studio\" -Recurse -Filter \"java.exe\" -ErrorAction SilentlyContinue | Select-Object -First 1 FullName; Write-Output \"Found: $jdk\")",
-      "PowerShell([System.Environment]::GetEnvironmentVariable\\(\"JAVA_HOME\", \"Machine\"\\); [System.Environment]::GetEnvironmentVariable\\(\"JAVA_HOME\", \"User\"\\))"
+      "PowerShell([System.Environment]::GetEnvironmentVariable\\(\"JAVA_HOME\", \"Machine\"\\); [System.Environment]::GetEnvironmentVariable\\(\"JAVA_HOME\", \"User\"\\))",
+      "Bash(git add *)",
+      "Bash(git commit -m ' *)"
     ]
   }
 }
