@@ -28,13 +28,14 @@ class YoloDetector(context: Context) {
         private const val TAG            = "YoloDetector"
         private const val MODEL_FILE     = "UnionPlus_Yolo26n_float32.tflite"
         private const val INPUT_SIZE     = 640
-        private const val CONF_THRESHOLD = 0.20f   // abaissé à 0.20 pour le debug
+        private const val CONF_THRESHOLD = 0.35f   // seuil relevé pour réduire les faux positifs
         private const val IOU_THRESHOLD  = 0.45f
+        private const val MAX_BOX_AREA   = 0.60f   // ignore les boîtes couvrant > 60 % de l'image
         private const val LOG_EVERY_N    = 60      // log détaillé toutes les 60 frames
 
-        // Le modèle a 2 classes (outShape[1]-4 = 2).
-        // Classe 0 = Avion (détectée), classe 1 = Drone.
-        private val CLASS_NAMES = listOf("Avion", "Drone")
+        // Classe 0 = Drone, classe 1 = Avion
+        // (confirmé par logcat : photos de drones → score élevé sur classe 0)
+        private val CLASS_NAMES = listOf("Drone", "Avion")
     }
 
     private var interpreter: Interpreter? = null
@@ -198,6 +199,9 @@ class YoloDetector(context: Context) {
                 bestScoreStandard(raw, anchorIdx = i, numClasses = numClasses)
             }
             if (score < CONF_THRESHOLD) continue
+            // Filtre boîtes aberrantes : si w*h > MAX_BOX_AREA de l'image, c'est
+            // probablement un faux positif plein-écran dû aux grandes ancres YOLO.
+            if (w * h > MAX_BOX_AREA) continue
 
             val rect = RectF(
                 ((cx - w / 2f) * scaleX).coerceAtLeast(0f),
