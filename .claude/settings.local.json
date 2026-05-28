@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(Get-ChildItem \"C:\\\\Users\\\\madof\\\\AndroidStudioProjects\\\\simpleYOLO\\\\app\\\\build\" -Recurse -ErrorAction SilentlyContinue | Where-Object { $_.Name -match \"manifest|Manifest|merger\" } | Select-Object FullName)",
+      "Bash(Get-Content 'C:\\\\Users\\\\madof\\\\AppData\\\\Local\\\\Google\\\\AndroidStudio2025.3.2\\\\log\\\\idea.log')",
+      "Bash(Select-Object -Last 200)",
+      "PowerShell($env:JAVA_HOME = 'C:\\\\Program Files\\\\Android\\\\Android Studio1\\\\jbr'; cd 'C:\\\\Users\\\\madof\\\\AndroidStudioProjects\\\\simpleYOLO'; .\\\\gradlew.bat assembleDebug 2>&1 | Select-Object -Last 60)",
+      "PowerShell($aarPath = 'C:\\\\Users\\\\madof\\\\.gradle\\\\caches\\\\modules-2\\\\files-2.1\\\\org.tensorflow\\\\tensorflow-lite\\\\2.9.0\\\\ede6f10773aae4262e2d7dccf3fd0d9118297a9e\\\\tensorflow-lite-2.9.0.aar'; Add-Type -AssemblyName System.IO.Compression.FileSystem; $zip = [System.IO.Compression.ZipFile]::OpenRead\\($aarPath\\); $zip.Entries | Select-Object Name | Sort-Object Name)",
+      "PowerShell($adb = \"${env:LOCALAPPDATA}\\\\Android\\\\Sdk\\\\platform-tools\\\\adb.exe\"; & $adb devices)",
+      "PowerShell(adb devices 2>&1)",
+      "Bash(/c/Users/madof/AppData/Local/Android/Sdk/platform-tools/adb.exe install *)",
+      "PowerShell($jdk = Get-ChildItem \"C:\\\\Program Files\\\\Android\\\\Android Studio\" -Recurse -Filter \"java.exe\" -ErrorAction SilentlyContinue | Select-Object -First 1 FullName; Write-Output \"Found: $jdk\")",
+      "PowerShell([System.Environment]::GetEnvironmentVariable\\(\"JAVA_HOME\", \"Machine\"\\); [System.Environment]::GetEnvironmentVariable\\(\"JAVA_HOME\", \"User\"\\))"
+    ]
+  }
+}
