@@ -12,44 +12,41 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleOwner
 import java.util.concurrent.Executors
 
-/**
- * Configure CameraX et démarre la caméra arrière.
- *
- * [onFrame] est appelé pour chaque nouvelle frame sur un thread de fond.
- * Responsabilité de l'appelant : fermer [ImageProxy] après traitement (image.close()).
- */
 class CameraHelper(
     private val context: Context,
     private val lifecycleOwner: LifecycleOwner,
     private val previewView: PreviewView
 ) {
-    // Thread dédié à l'analyse des frames — séparé du thread UI
     private val analysisExecutor = Executors.newSingleThreadExecutor()
+    private var cameraProvider: ProcessCameraProvider? = null
+
+    // Protège contre une race condition où stop() est appelé avant que le callback async du provider se déclenche.
+    @Volatile private var stopRequested = false
 
     fun start(onFrame: (ImageProxy) -> Unit) {
+        stopRequested = false
         val future = ProcessCameraProvider.getInstance(context)
-
-        // addListener avec getMainExecutor : le callback s'exécute sur le thread UI,
-        // ce qui est requis pour bindToLifecycle()
         future.addListener({
+            if (stopRequested) return@addListener
             val provider = future.get()
+            cameraProvider = provider
             bindCamera(provider, onFrame)
         }, ContextCompat.getMainExecutor(context))
     }
 
+    fun stop() {
+        stopRequested = true
+        cameraProvider?.unbindAll()
+        cameraProvider = null
+    }
+
     private fun bindCamera(provider: ProcessCameraProvider, onFrame: (ImageProxy) -> Unit) {
-        // COMPATIBLE = TextureView au lieu de SurfaceView (défaut).
-        // SurfaceView échoue silencieusement sur beaucoup d'émulateurs → écran noir.
-        // TextureView fonctionne partout, y compris sur les émulateurs sans GPU dédié.
         previewView.implementationMode = PreviewView.ImplementationMode.COMPATIBLE
 
-        // Preview = flux vidéo affiché dans PreviewView
         val preview = Preview.Builder().build().also {
             it.setSurfaceProvider(previewView.surfaceProvider)
         }
 
-        // ImageAnalysis = flux de frames pour l'inférence IA
-        // STRATEGY_KEEP_ONLY_LATEST : si on est en retard, on saute les vieilles frames
         val analysis = ImageAnalysis.Builder()
             .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
             .build().also {
@@ -70,6 +67,7 @@ class CameraHelper(
     }
 
     fun shutdown() {
+        stop()
         analysisExecutor.shutdown()
     }
 }

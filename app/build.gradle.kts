@@ -45,6 +45,10 @@ dependencies {
     implementation(libs.camera.lifecycle)
     implementation(libs.camera.view)
 
+    // Media3 / ExoPlayer : lecture flux RTSP jumelles
+    implementation(libs.media3.exoplayer)
+    implementation(libs.media3.exoplayer.rtsp)
+
     // TFLite : on exclut le module tensorflow-lite-api de la résolution Maven
     // car il a le même namespace AGP (org.tensorflow.lite) que tensorflow-lite → conflit AGP 9.x.
     // On le remplace par un AAR local identique mais avec un namespace patché

@@ -1,6 +1,7 @@
 [versions]
 agp          = "9.1.1"
 camera       = "1.3.0"
+media3       = "1.4.1"
 coreKtx      = "1.18.0"
 appcompat    = "1.7.1"
 material     = "1.13.0"
@@ -21,6 +22,10 @@ camera-core      = { group = "androidx.camera", name = "camera-core",     versio
 camera-camera2   = { group = "androidx.camera", name = "camera-camera2",  version.ref = "camera" }
 camera-lifecycle = { group = "androidx.camera", name = "camera-lifecycle", version.ref = "camera" }
 camera-view      = { group = "androidx.camera", name = "camera-view",     version.ref = "camera" }
+
+# Media3 / ExoPlayer (RTSP)
+media3-exoplayer      = { group = "androidx.media3", name = "media3-exoplayer",      version.ref = "media3" }
+media3-exoplayer-rtsp = { group = "androidx.media3", name = "media3-exoplayer-rtsp", version.ref = "media3" }
 
 # Tests
 junit        = { group = "junit",                 name = "junit",         version.ref = "junit"    }
